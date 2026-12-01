@@ -27,7 +27,7 @@ function effectRows(state, type, tile) {
   }
   if (type === 'farm') add('Food/min', state.settlement.rates.food.toFixed(1), (state.settlement.rates.food + 10 * boost).toFixed(1));
   if (type === 'bedroll') add('Settler room', populationCap(state), populationCap(state) + 1);
-  if (type === 'storage') add('Stock capacity', storageCapacity(state), storageCapacity(state) + 300);
+  if (type === 'storage') add('Stock room per item', storageCapacity(state), storageCapacity(state) + 150);
   if (type === 'research') add('Research/min', state.settlement.rates.research.toFixed(1), (state.settlement.rates.research + 7.5 * boost).toFixed(1));
   if (spec.power) {
     const { supply, demand } = state.settlement.power;

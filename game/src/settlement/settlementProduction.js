@@ -14,10 +14,11 @@ const ownBuildings = (state) => state.buildings.filter((b) => b.owner === 'playe
 export const populationCap = (state) =>
   2 + ownBuildings(state).reduce((sum, b) => sum + (b.type === 'bedroll' ? (b.level > 1 ? 2 : 1) : 0), 0);
 
+/** Capacity applies per item, so one surplus never blocks everything else. */
 export const storageCapacity = (state) =>
-  600 + ownBuildings(state).reduce((sum, b) => sum + (b.type === 'storage' ? (b.level > 1 ? 450 : 300) : 0), 0);
+  200 + ownBuildings(state).reduce((sum, b) => sum + (b.type === 'storage' ? (b.level > 1 ? 250 : 150) : 0), 0);
 
-export const stockCount = (state) => Object.values(state.settlement.stock).reduce((a, b) => a + b, 0);
+export const stockRoom = (state, id) => Math.max(0, storageCapacity(state) - countItem(state.settlement.stock, id));
 
 export function tierProgress(state, tier) {
   const mine = ownBuildings(state);
@@ -52,7 +53,7 @@ const drinkOne = (stock) => removeItem(stock, 'clean_water', 1) || removeItem(st
 
 /** Add to stock up to capacity; returns how much fitted. */
 function store(state, id, count) {
-  const fits = Math.max(0, Math.min(count, storageCapacity(state) - stockCount(state)));
+  const fits = Math.max(0, Math.min(count, stockRoom(state, id)));
   addItem(state.settlement.stock, id, fits);
   return fits;
 }

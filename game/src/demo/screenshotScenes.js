@@ -1,5 +1,5 @@
 // Reproducible situations for ?shot=siege|expedition|dominion|victory. Each one is reached by
-// the campaign bot playing seed 7 through the real simulation (same inputs a player has), then
+// the campaign bot playing seed 9 through the real simulation (same inputs a player has), then
 // letting the game run until the moment to photograph. Nothing is drawn that did not happen.
 import { createState } from '../core/gameState.js';
 import { stepSimulation, idleIntent, STEP } from '../core/simulation.js';
@@ -7,6 +7,7 @@ import { createBot, playCampaign, walkTo, maintainBase, WALL_PLAN } from './auto
 import { formTide, endTide } from '../tide/beastTide.js';
 import { distance, regionIndexAt, TILE, WORLD_SIZE } from '../core/mathUtils.js';
 import { coreOf } from '../survivor/inventory.js';
+import { ITEMS } from '../data/items.js';
 import { useItem } from '../survivor/playerActions.js';
 import { gather } from '../survivor/playerActions.js';
 import { placementBlocker } from '../settlement/baseBuilding.js';
@@ -14,7 +15,7 @@ import { placementPreview } from '../ui/buildPreview.js';
 import { hourOf } from '../world/dayNightWeather.js';
 import { createCreature } from '../creatures/spawning.js';
 
-export const DEMO_SEED = 7;
+export const DEMO_SEED = 9;
 
 function campaignTo(stage) {
   const state = createState(DEMO_SEED);
@@ -42,7 +43,14 @@ function waitForHour(state, from, to) {
   }
 }
 
-const clearTides = (state) => { for (const tide of [...state.tides]) endTide(state, tide, 'dispersed'); };
+/** The best weapon the player carries that can actually fire right now. */
+function loadedWeapon(state) {
+  const bag = state.player.inventory;
+  const ready = ['ranger_rifle', 'pipe_rifle', 'venom_bow', 'bow'].find((id) => bag[id] && bag[ITEMS[id].ammo] > 8);
+  return ready ?? (bag.ironbreaker ? 'ironbreaker' : 'spear');
+}
+
+const clearTides = (state) =>{ for (const tide of [...state.tides]) endTide(state, tide, 'dispersed'); };
 
 const nearestMember = (state) => state.creatures
   .filter((c) => c.tideId && !c.buried)
@@ -57,7 +65,7 @@ function siege() {
   // A march takes about eight game hours, so a noon horn means a night assault.
   waitForHour(state, 11.2, 12.2);
   clearTides(state);
-  useItem(state, state.player.inventory.ranger_rifle ? 'ranger_rifle' : 'pipe_rifle');
+  useItem(state, loadedWeapon(state));
   // Born in the contaminated marsh to the west.
   const tide = formTide(state, regionIndexAt(0.2 * WORLD_SIZE, 0.82 * WORLD_SIZE), {
     units: ['radwolf', 'radwolf', 'radwolf', 'radwolf', 'ironhide', 'ironhide', 'bonefang', 'bonefang', 'weaver', 'weaver', 'hollow', 'hollow', 'spore_crawler', 'behemoth'],
@@ -95,8 +103,8 @@ function expedition() {
   createCreature(state, 'weaver', p.x - 220, p.y - 55, { aggro: 20 });
   createCreature(state, 'radwolf', p.x + 130, p.y + 85, { aggro: 20, mutation: 84 });
   state.discovered.creatures.alpha_bonefang = true;
-  const loaded = ['ranger_rifle', 'pipe_rifle'].find((id) => p.inventory[id] && p.inventory.bullet > 0);
-  useItem(state, loaded ?? 'bow');
+  for (const med of ['medkit', 'medkit', 'bandage', 'bandage']) if (p.health < 70) useItem(state, med);
+  useItem(state, loadedWeapon(state));
   const alpha = state.creatures.find((c) => c.type === 'alpha_bonefang');
   const shoot = () => ({ ...idleIntent(), attack: true, aimX: alpha.x, aimY: alpha.y });
   run(state, 0.35, shoot);
@@ -109,6 +117,7 @@ function expedition() {
     if (cores() > before) break;
   }
   run(state, 0.12, shoot);
+  for (const med of ['medkit', 'bandage']) if (p.health < 45) useItem(state, med);
   state.banner = { text: 'DEAD ZONE: +Mutation Core, but exposure climbs every second', kind: 'mutation', until: state.time + 6, low: true };
   // Look up toward the lair: the Titan is part of what is at stake here.
   const titan = state.creatures.find((c) => c.type === 'titan');

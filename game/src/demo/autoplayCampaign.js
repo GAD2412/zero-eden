@@ -254,8 +254,10 @@ export function slay(bot, foe, maxSteps = 30 * 150) {
   const deaths = state.stats.deaths;
   for (let i = 0; i < maxSteps && state.creatures.includes(foe); i++) {
     if (state.stats.deaths > deaths) return false;
-    if (foe.buried) { step(bot, { ...idleIntent() }); continue; }
-    step(bot, combatIntent(bot, foe));
+    // Anything on top of us is dealt with before the chosen prey.
+    const near = nearestThreat(state, 150);
+    if (foe.buried && !near) { step(bot, { ...idleIntent() }); continue; }
+    step(bot, combatIntent(bot, near ?? foe));
   }
   return !state.creatures.includes(foe);
 }
@@ -551,7 +553,7 @@ export const STAGES = {
   },
   cataclysm(bot) {
     const { state } = bot;
-    for (let attempt = 0; attempt < 6 && !state.titanDefeated; attempt++) {
+    for (let attempt = 0; attempt < 18 && !state.titanDefeated; attempt++) {
       if (state.research.done.includes('armory')) obtain(bot, 'ranger_rifle', 1);
       obtain(bot, 'bullet', 220);
       obtain(bot, 'medkit', 5);

@@ -12,7 +12,7 @@ import { useItem } from '../survivor/playerActions.js';
 import { craft, craftBlocker } from '../survivor/crafting.js';
 import { unlockResearch, researchBlocker } from '../survivor/research.js';
 import { buildCost } from '../settlement/baseBuilding.js';
-import { tierProgress, populationCap, storageCapacity, stockCount } from '../settlement/settlementProduction.js';
+import { tierProgress, populationCap, storageCapacity } from '../settlement/settlementProduction.js';
 import { abandonSettlement, depositAll, evacuateStock, withdraw } from '../settlement/relocation.js';
 import * as diplomacy from '../factions/diplomacy.js';
 import { worldRanking } from '../factions/worldRanking.js';
@@ -52,7 +52,7 @@ function pack(state) {
     .map(([id, n]) => button('withdraw', id, `${n} ${named(id)} ⇧`, insideSettlement(state) ? null : 'Stand inside your settlement')).join(' ');
   return `<p>Carried weight <b>${weightOf(p.inventory).toFixed(1)} / ${capacityOf(state)}</b>. Weapon, armour, boots and gadget slots apply automatically when equipped.</p>
     <div class="grid">${cards.join('') || '<p class="dim">Your pack is empty.</p>'}</div>
-    <h3 style="margin-top:12px">Settlement stock ${coreOf(state) ? `(${stockCount(state)}/${storageCapacity(state)})` : ''} <small class="dim">click to take 50</small></h3>
+    <h3 style="margin-top:12px">Settlement stock ${coreOf(state) ? `(up to ${storageCapacity(state)} of each)` : ''} <small class="dim">click to take 50</small></h3>
     <p>${stock || '<span class="dim">Empty.</span>'}</p>
     <p>${button('deposit', '', 'Deposit supplies', inside ? null : 'Stand inside your settlement')} ${button('evacuate', '', 'Take stock (evacuate)', inside ? null : 'Stand inside your settlement')}</p>`;
 }
