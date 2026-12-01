@@ -339,7 +339,11 @@ function spotNear(state, type, ox, oy) {
 function provision(bot) {
   const { state } = bot;
   const p = state.player;
-  if ((p.inventory.clean_water ?? 0) < 2) gatherItem(bot, 'clean_water', have(bot, 'clean_water') - (p.inventory.clean_water ?? 0) + 5);
+  if ((p.inventory.clean_water ?? 0) < 2) {
+    if (insideSettlement(state)) withdraw(state, 'clean_water', 5);
+    // have() counts only the pack once the bot walks out of the settlement.
+    if ((p.inventory.clean_water ?? 0) < 2 && !insideSettlement(state)) gatherItem(bot, 'clean_water', 5);
+  }
   const food = ['cooked_meat', 'ration', 'stew', 'berries'].reduce((n, id) => n + have(bot, id), 0);
   if (food < 3) gatherItem(bot, 'berries', have(bot, 'berries') + 20);
   if (!p.inventory.bandage) obtain(bot, 'bandage', 3);

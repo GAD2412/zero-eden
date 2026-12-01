@@ -7,7 +7,7 @@ export const BUILDINGS = {
   core: building('Settlement Core', 2, 1100,{ wood: 8, stone: 6 }, 'Heart of your settlement: respawn, shared stock, build radius.', { solid: true }),
   campfire: building('Campfire', 1, 80, { wood: 4, stone: 2 }, 'Cook food, boil water, warm light.', { station: 'campfire', light: 150 }),
   bedroll: building('Bedroll', 1, 60, { wood: 3, fiber: 6 }, 'Respawn point. +1 settler room. Heal faster beside it.'),
-  storage: building('Storehouse', 2, 200, { wood: 12 }, '+150 stock capacity.', { solid: true }),
+  storage: building('Storehouse', 2, 200, { wood: 12 }, '+300 stock capacity.', { solid: true }),
   collector: building('Rain Collector', 1, 80, { wood: 6, fiber: 4 }, 'Water into stock; dirty on contaminated land.', { work: 'collect' }),
   purifier: building('Water Purifier', 1, 120, { wood: 6, stone: 6, scrap: 4 }, 'Dirty water to clean water. Burns wood.', { work: 'purify' }),
   farm: building('Farm Plot', 2, 80, { wood: 6, seeds: 4 }, 'Grows food. Drinks clean water from stock.', { work: 'farm' }),

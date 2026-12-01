@@ -5,7 +5,6 @@ import { saveGame, loadGame, clearSave } from './core/saveGame.js';
 import { TILE } from './core/mathUtils.js';
 import { BUILDINGS } from './data/buildings.js';
 import { hotbar, useItem } from './survivor/playerActions.js';
-import { coreOf } from './survivor/inventory.js';
 import { placeBuilding, placementBlocker, buildingAt, upgradeBuilding, repairBuilding, dismantleBuilding } from './settlement/baseBuilding.js';
 import { createCamera, updateCamera, renderWorld, screenToWorld } from './view/worldRenderer.js';
 import { updateHud } from './ui/hud.js';
@@ -202,9 +201,8 @@ function frame(now) {
   playSounds(state.sounds);
 }
 
-// ?shot=<name> stages a reproducible situation with the real systems, then holds still.
-function openScene(name) {
-  const scene = buildScene(name);
+// A scene is a game state reached by play, plus where to point the camera. It holds still.
+function applyScene(scene) {
   start(scene.state);
   app.camera.focus = scene.focus ?? null;
   app.camera.fixedZoom = scene.zoom;
@@ -217,11 +215,12 @@ function openScene(name) {
   window.sceneReport = scene.report;
 }
 
-if (params.has('shot')) openScene(params.get('shot'));
+// ?shot=<name> plays up to that moment with the campaign bot before showing it.
+if (params.has('shot')) applyScene(buildScene(params.get('shot')));
 else {
   app.state = createState(newSeed());
   titleScreen();
 }
 window.addEventListener('beforeunload', () => { if (app.mode !== 'title' && app.state?.status === 'playing') saveGame(app.state); });
-window.zeroEdenApp = { app, coreOf };
+window.zeroEdenApp = { app, applyScene };
 requestAnimationFrame(frame);

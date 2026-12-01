@@ -45,11 +45,13 @@ Then open http://localhost:8123 in Chrome.
 
 ## Screenshots
 
-`screenshots/` are captures of the game's own rendering. Each scene (`?shot=siege`, `expedition`,
-`dominion`, `victory`) is reached by the campaign bot in `game/src/demo/` playing seed
-through the real simulation with player actions only, then photographing that moment. The siege
-scene summons its tide with the same function the world uses, and the expedition scene places its
-three beasts around the player.
+`screenshots/` are unedited captures of the game's own rendering. The campaign bot in
+`game/src/demo/` plays one seed through the real simulation using only player actions;
+`node tests/buildScenes.mjs <dir>` saves the game state at four moments and Chrome renders those
+states (`?shot=siege`, `expedition`, `dominion`, `victory` replays the same scripts in the browser,
+where floating-point differences can lead to a different play-through). Two things are staged on top
+of play: the siege summons its tide with the same function the world uses, and the expedition places
+its three beasts around the player. The scene banners are captions added by the scene script.
 
 ## Tests
 

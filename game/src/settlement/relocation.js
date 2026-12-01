@@ -1,6 +1,7 @@
 // Losing or leaving a settlement: structures and stock go, progression stays possible.
 import { ITEMS } from '../data/items.js';
 import { announce } from '../core/events.js';
+import { storageCapacity, stockCount } from './settlementProduction.js';
 import { coreOf, carry, addItem, removeItem, insideSettlement } from '../survivor/inventory.js';
 
 /** The core was destroyed. Structures are ruined, the stock is lost to looters. */
@@ -70,7 +71,8 @@ export function depositAll(state) {
   const keep = { clean_water: 2, cooked_meat: 3, ration: 2, bandage: 4, medkit: 2, antirad: 3, arrow: 30, bullet: 40 };
   for (const [id, n] of Object.entries(state.player.inventory)) {
     if (!['resource', 'food', 'drink', 'med', 'ammo'].includes(ITEMS[id].kind) || ITEMS[id].rarity === 'unique') continue;
-    const moved = Math.max(0, n - (keep[id] ?? 0));
+    const room = storageCapacity(state) - stockCount(state);
+    const moved = Math.max(0, Math.min(room, n - (keep[id] ?? 0)));
     if (moved && removeItem(state.player.inventory, id, moved)) {
       addItem(state.settlement.stock, id, moved);
       total += moved;

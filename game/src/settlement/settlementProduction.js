@@ -15,7 +15,7 @@ export const populationCap = (state) =>
   2 + ownBuildings(state).reduce((sum, b) => sum + (b.type === 'bedroll' ? (b.level > 1 ? 2 : 1) : 0), 0);
 
 export const storageCapacity = (state) =>
-  250 + ownBuildings(state).reduce((sum, b) => sum + (b.type === 'storage' ? (b.level > 1 ? 250 : 150) : 0), 0);
+  600 + ownBuildings(state).reduce((sum, b) => sum + (b.type === 'storage' ? (b.level > 1 ? 450 : 300) : 0), 0);
 
 export const stockCount = (state) => Object.values(state.settlement.stock).reduce((a, b) => a + b, 0);
 

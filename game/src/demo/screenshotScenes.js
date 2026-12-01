@@ -1,9 +1,9 @@
 // Reproducible situations for ?shot=siege|expedition|dominion|victory. Each one is reached by
-// the campaign bot playing seed 5 through the real simulation (same inputs a player has), then
+// the campaign bot playing seed 7 through the real simulation (same inputs a player has), then
 // letting the game run until the moment to photograph. Nothing is drawn that did not happen.
 import { createState } from '../core/gameState.js';
 import { stepSimulation, idleIntent, STEP } from '../core/simulation.js';
-import { createBot, playCampaign, walkTo, WALL_PLAN } from './autoplayCampaign.js';
+import { createBot, playCampaign, walkTo, maintainBase, WALL_PLAN } from './autoplayCampaign.js';
 import { formTide, endTide } from '../tide/beastTide.js';
 import { distance, regionIndexAt, TILE, WORLD_SIZE } from '../core/mathUtils.js';
 import { coreOf } from '../survivor/inventory.js';
@@ -14,7 +14,7 @@ import { placementPreview } from '../ui/buildPreview.js';
 import { hourOf } from '../world/dayNightWeather.js';
 import { createCreature } from '../creatures/spawning.js';
 
-export const DEMO_SEED = 5;
+export const DEMO_SEED = 7;
 
 function campaignTo(stage) {
   const state = createState(DEMO_SEED);
@@ -52,8 +52,10 @@ function siege() {
   const { state, bot } = campaignTo('fortress');
   const core = coreOf(state);
   clearTides(state);
+  maintainBase(bot);
   walkTo(bot, { x: core.x - 40, y: core.y + 70 }, 30);
-  waitForHour(state, 18.2, 18.8);
+  // A march takes about eight game hours, so a noon horn means a night assault.
+  waitForHour(state, 11.2, 12.2);
   clearTides(state);
   useItem(state, state.player.inventory.ranger_rifle ? 'ranger_rifle' : 'pipe_rifle');
   // Born in the contaminated marsh to the west.
@@ -89,17 +91,29 @@ function expedition() {
   state.creatures = state.creatures.filter((c) => c.type === 'titan' || distance(c, state.player) > 420);
   const p = state.player;
   // The locals: an alpha, its hunter, and a creature that is about to mutate.
-  createCreature(state, 'alpha_bonefang', p.x + 285, p.y - 40, { aggro: 20 });
-  createCreature(state, 'weaver', p.x - 250, p.y - 85, { aggro: 20 });
-  createCreature(state, 'radwolf', p.x + 190, p.y + 120, { aggro: 20, mutation: 84 });
+  createCreature(state, 'alpha_bonefang', p.x + 235, p.y - 20, { aggro: 20 });
+  createCreature(state, 'weaver', p.x - 220, p.y - 55, { aggro: 20 });
+  createCreature(state, 'radwolf', p.x + 130, p.y + 85, { aggro: 20, mutation: 84 });
   state.discovered.creatures.alpha_bonefang = true;
-  useItem(state, state.player.inventory.ranger_rifle ? 'ranger_rifle' : 'pipe_rifle');
+  const loaded = ['ranger_rifle', 'pipe_rifle'].find((id) => p.inventory[id] && p.inventory.bullet > 0);
+  useItem(state, loaded ?? 'bow');
   const alpha = state.creatures.find((c) => c.type === 'alpha_bonefang');
-  run(state, 0.35, () => ({ ...idleIntent(), attack: true, aimX: alpha.x, aimY: alpha.y }));
-  gather(state, crystal);
-  run(state, 0.12, () => ({ ...idleIntent(), attack: true, aimX: alpha.x, aimY: alpha.y }));
-  state.banner = { text: 'DEAD ZONE: rich in Mutation Cores. Every minute here costs you.', kind: 'mutation', until: state.time + 6, low: true };
-  return { state, zoom: 1.5, report: { cores: p.inventory.core ?? 0, suit: p.equipment.armor, contamination: Math.round(p.contamination) } };
+  const shoot = () => ({ ...idleIntent(), attack: true, aimX: alpha.x, aimY: alpha.y });
+  run(state, 0.35, shoot);
+  // Break the crystal until a Mutation Core really drops.
+  const cores = () => p.inventory.core ?? 0;
+  const before = cores();
+  const blooms = [crystal, ...state.nodes.filter((n) => n.type === 'crystal' && n !== crystal && distance(n, p) < 600)];
+  for (const bloom of blooms) {
+    while (bloom.hits > 0 && cores() === before) gather(state, bloom);
+    if (cores() > before) break;
+  }
+  run(state, 0.12, shoot);
+  state.banner = { text: 'DEAD ZONE: +Mutation Core, but exposure climbs every second', kind: 'mutation', until: state.time + 6, low: true };
+  // Look up toward the lair: the Titan is part of what is at stake here.
+  const titan = state.creatures.find((c) => c.type === 'titan');
+  const lift = titan && distance(titan, p) < 700 ? Math.max(-150, (titan.y - p.y) * 0.4) : 0;
+  return { state, zoom: 1.35, focus: { x: p.x + 20, y: p.y + lift }, report: { coreDropped: cores() > before, cores: cores(), suit: p.equipment.armor, contamination: Math.round(p.contamination), health: Math.round(p.health) } };
 }
 
 function dominion() {
