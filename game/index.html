@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZERO EDEN — Age of Mutation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!--
+    ZERO EDEN: a contamination ecosystem. Hot land mutates wildlife, mutants form beast tides that
+    walk the map into settlements; you gather, craft, build, ally and evolve to stop the Titan.
+  -->
+  <canvas id="world" aria-label="Game world"></canvas>
+  <div id="hud">
+    <section id="vitals" class="card"></section>
+    <section id="threat"></section>
+    <section id="sidebar">
+      <div id="clock" class="card"></div>
+      <div id="objective" class="card"></div>
+      <div id="settlement" class="card"></div>
+      <div id="ranking" class="card"></div>
+    </section>
+    <section id="log"></section>
+    <div id="prompt"></div>
+    <section id="hotbar"></section>
+    <div id="keys"></div>
+    <div id="preview" class="card"></div>
+    <div id="banner"></div>
+  </div>
+  <div id="panel" role="dialog" aria-modal="true"></div>
+  <div id="screen"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+CLAUDE.md
+REQUIREMENTS.md
+.claude/
+out/
+.playwright-mcp/
+*.tar.gz
+.DS_Store
+evidence/
